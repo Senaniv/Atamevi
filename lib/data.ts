@@ -303,7 +303,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     id: 'faq1',
     question: 'Bakıya çatdırılma neçə günə çəkir?',
     answer:
-      'Sifarişiniz qəbul edildikdən sonra Tovuz kəndindən Bakıya standart çatdırılma 1–2 iş günü ərzində həyata keçirilir. Cümə axşamı saat 18:00-dan sonra verilən sifarişlər növbəti həftənin başında çatdırılır.',
+      'Sifarişiniz qəbul edildikdən sonra Tovuzdan Bakıya standart çatdırılma 1–2 iş günü ərzində həyata keçirilir. Cümə axşamı saat 18:00-dan sonra verilən sifarişlər növbəti həftənin başında çatdırılır.',
   },
   {
     id: 'faq2',
@@ -326,7 +326,12 @@ export const FAQ_ITEMS: FAQItem[] = [
 ]
 
 // Safe localStorage store factory compatible with React useSyncExternalStore
-function createStoredCollection<T>(key: string, eventName: string, fallback: T) {
+function createStoredCollection<T>(
+  key: string,
+  eventName: string,
+  fallback: T,
+  migrate?: (value: T) => T
+) {
   let cachedRaw: string | null | undefined = undefined
   let cachedValue: T = fallback
 
@@ -340,7 +345,8 @@ function createStoredCollection<T>(key: string, eventName: string, fallback: T) 
         cachedValue = fallback
         return cachedValue
       }
-      cachedValue = JSON.parse(raw) as T
+      const parsed = JSON.parse(raw) as T
+      cachedValue = migrate ? migrate(parsed) : parsed
       return cachedValue
     } catch {
       return fallback
@@ -380,7 +386,27 @@ function createStoredCollection<T>(key: string, eventName: string, fallback: T) 
   return { getSnapshot, getServerSnapshot, subscribe, save }
 }
 
-const faqsStore = createStoredCollection<FAQItem[]>('atam_faqs', 'atam_faqs_change', FAQ_ITEMS)
+function migrateFAQs(faqs: FAQItem[]): FAQItem[] {
+  return faqs.map((item) => {
+    if (item.id === 'faq1') {
+      const question =
+        item.question === 'Tovuza çatdırılma neçə günə aparır?'
+          ? 'Bakıya çatdırılma neçə günə çəkir?'
+          : item.question
+      const answer = item.answer.replace('Tovuz kəndindən Bakıya', 'Tovuzdan Bakıya')
+      return { ...item, question, answer }
+    }
+    if (item.id === 'faq3') {
+      return { ...item, answer: item.answer.replace('gramm/litr/ədəd', 'qram/litr/ədəd') }
+    }
+    if (item.id === 'faq4') {
+      return { ...item, answer: item.answer.replace('temin edilir', 'təmin edilir') }
+    }
+    return item
+  })
+}
+
+const faqsStore = createStoredCollection<FAQItem[]>('atam_faqs', 'atam_faqs_change', FAQ_ITEMS, migrateFAQs)
 export const getStoredFAQs = faqsStore.getSnapshot
 export const getServerFAQs = faqsStore.getServerSnapshot
 export const subscribeFAQs = faqsStore.subscribe
