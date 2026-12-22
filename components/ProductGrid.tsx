@@ -43,7 +43,7 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 mb-16">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 mb-16">
       {products.map((product, idx) => {
         const qty = quantities[product.id] ?? 0
         const inCart = qty > 0
@@ -64,7 +64,7 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
           >
             {/* Image */}
             <div
-              className="h-32 sm:h-48 flex items-center justify-center text-4xl sm:text-6xl relative overflow-hidden"
+              className="h-32 sm:h-40 flex items-center justify-center text-4xl sm:text-6xl relative overflow-hidden"
               style={{
                 background:
                   'linear-gradient(180deg, #f7faf5 0%, #ebf3e7 100%)',
@@ -91,7 +91,7 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
             </div>
 
             {/* Content */}
-            <div className="p-3 sm:p-5">
+            <div className="p-3 sm:p-4">
               {/* Category */}
               <span
                 className="text-[9px] sm:text-xs font-semibold uppercase tracking-wide"
@@ -101,13 +101,13 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
               </span>
 
               <h3
-                className="font-bold text-sm sm:text-lg mt-0.5 sm:mt-1 mb-1 truncate font-playfair"
+                className="font-bold text-sm sm:text-base mt-0.5 sm:mt-1 mb-1 truncate font-playfair"
                 style={{ color: '#1a2e17' }}
               >
                 {product.title}
               </h3>
 
-              <p className="text-xs leading-relaxed mb-3 hidden sm:block" style={{ color: '#6b7280' }}>
+              <p className="text-xs leading-relaxed mb-3 hidden sm:block line-clamp-2" style={{ color: '#6b7280' }}>
                 {product.description}
               </p>
 
@@ -115,7 +115,7 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 mb-3">
                 <div>
                   <span
-                    className="text-sm sm:text-xl font-bold font-playfair"
+                    className="text-sm sm:text-lg font-bold font-playfair"
                     style={{ color: '#8b5a2b' }}
                   >
                     {product.price.toFixed(2)} AZN
