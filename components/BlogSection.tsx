@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { Clock, Tag, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { BLOG_POSTS, BlogPost } from '@/lib/data'
+import { BLOG_POSTS, BlogPost, isImageSrc } from '@/lib/data'
 
 export default function BlogSection() {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -82,14 +82,23 @@ export default function BlogSection() {
               boxShadow: '0 2px 16px rgba(45,90,39,0.07)',
             }}
           >
-            {/* Top color strip with emoji */}
+            {/* Top studio image */}
             <div
-              className="h-24 sm:h-40 flex items-center justify-center text-4xl sm:text-6xl relative"
+              className="h-28 sm:h-44 flex items-center justify-center text-4xl sm:text-6xl relative overflow-hidden"
               style={{ backgroundColor: post.bg }}
             >
-              {post.emoji}
+              {isImageSrc(post.emoji) ? (
+                <img
+                  src={post.emoji}
+                  alt={post.title}
+                  loading="lazy"
+                  className="w-full h-full object-contain transition-transform duration-300 hover:scale-105"
+                />
+              ) : (
+                post.emoji
+              )}
               <div
-                className="absolute bottom-0 left-0 right-0 h-8 sm:h-12"
+                className="absolute bottom-0 left-0 right-0 h-6 sm:h-10 pointer-events-none"
                 style={{
                   background: `linear-gradient(to top, white, transparent)`,
                 }}
@@ -152,10 +161,18 @@ export default function BlogSection() {
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              className="h-36 flex items-center justify-center text-6xl relative"
+              className="h-44 sm:h-52 flex items-center justify-center text-6xl relative overflow-hidden"
               style={{ backgroundColor: activePost.bg }}
             >
-              {activePost.emoji}
+              {isImageSrc(activePost.emoji) ? (
+                <img
+                  src={activePost.emoji}
+                  alt={activePost.title}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                activePost.emoji
+              )}
               <button
                 type="button"
                 onClick={() => setActivePost(null)}

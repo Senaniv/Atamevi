@@ -140,24 +140,32 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
           return (
             <div
               key={basket.id}
-              className="flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] snap-start rounded-3xl p-6 border transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-green-deep/20"
+              className="group flex-shrink-0 w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] snap-start rounded-3xl overflow-hidden border transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg hover:border-green-deep/20"
               style={{
                 backgroundColor: 'white',
                 borderColor: 'rgba(139,90,43,0.15)',
                 boxShadow: '0 4px 20px rgba(139,90,43,0.06)',
               }}
             >
-              <div className="flex items-start gap-4">
+              {/* Studio set banner */}
+              <div
+                className="h-36 sm:h-44 flex items-center justify-center overflow-hidden"
+                style={{ background: 'linear-gradient(180deg, #f7faf5 0%, #ebf3e7 100%)' }}
+              >
                 {isImageSrc(basket.emoji) ? (
                   <img
                     src={basket.emoji}
                     alt={basket.title}
-                    className="w-12 h-12 object-cover rounded-xl"
+                    loading="lazy"
+                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
-                  <span className="text-4xl">{basket.emoji}</span>
+                  <span className="text-5xl">{basket.emoji}</span>
                 )}
-                <div className="flex-1 min-w-0">
+              </div>
+
+              <div className="p-6 pt-5">
+                <div className="min-w-0">
                   <h3
                     className="font-bold text-lg font-playfair truncate"
                     style={{ color: '#1a2e17' }}
@@ -168,55 +176,55 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
                     {basket.subtitle}
                   </p>
                 </div>
-              </div>
 
-              {/* Ingredients list */}
-              <div
-                className="mt-4 rounded-2xl p-4 space-y-1.5 h-36 overflow-y-auto"
-                style={{ backgroundColor: '#fbf9f4' }}
-              >
-                {ingredients.length > 0 ? (
-                  ingredients.map((ing, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs" style={{ color: '#4b5563' }}>
-                      <span style={{ color: '#2d5a27' }}>✓</span>
-                      {ing}
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-xs text-gray-400 italic">Səbət boşdur</p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between mt-5">
-                <span
-                  className="text-xs font-bold font-playfair"
-                  style={{ color: '#8b5a2b' }}
+                {/* Ingredients list */}
+                <div
+                  className="mt-4 rounded-2xl p-4 space-y-1.5 h-36 overflow-y-auto"
+                  style={{ backgroundColor: '#fbf9f4' }}
                 >
-                  {priceLabel}
-                </span>
-
-                <button
-                  onClick={() => handleAdd(basket.id, basket.items)}
-                  disabled={isAdded}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs text-white transition-all hover:scale-105 active:scale-95 shadow-sm"
-                  style={{
-                    backgroundColor: isAdded ? '#2d5a27' : '#8b5a2b',
-                    opacity: isAdded ? 0.9 : 1,
-                    boxShadow: '0 4px 10px rgba(139,90,43,0.18)',
-                  }}
-                >
-                  {isAdded ? (
-                    <>
-                      <CheckCircle size={13} />
-                      Əlavə Edildi!
-                    </>
+                  {ingredients.length > 0 ? (
+                    ingredients.map((ing, i) => (
+                      <div key={i} className="flex items-center gap-2 text-xs" style={{ color: '#4b5563' }}>
+                        <span style={{ color: '#2d5a27' }}>✓</span>
+                        {ing}
+                      </div>
+                    ))
                   ) : (
-                    <>
-                      <ShoppingBasket size={13} />
-                      Səbəti Al
-                    </>
+                    <p className="text-xs text-gray-400 italic">Səbət boşdur</p>
                   )}
-                </button>
+                </div>
+
+                <div className="flex items-center justify-between mt-5">
+                  <span
+                    className="text-xs font-bold font-playfair"
+                    style={{ color: '#8b5a2b' }}
+                  >
+                    {priceLabel}
+                  </span>
+
+                  <button
+                    onClick={() => handleAdd(basket.id, basket.items)}
+                    disabled={isAdded}
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs text-white transition-all hover:scale-105 active:scale-95 shadow-sm"
+                    style={{
+                      backgroundColor: isAdded ? '#2d5a27' : '#8b5a2b',
+                      opacity: isAdded ? 0.9 : 1,
+                      boxShadow: '0 4px 10px rgba(139,90,43,0.18)',
+                    }}
+                  >
+                    {isAdded ? (
+                      <>
+                        <CheckCircle size={13} />
+                        Əlavə Edildi!
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBasket size={13} />
+                        Səbəti Al
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           )

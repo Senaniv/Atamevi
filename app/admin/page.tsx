@@ -643,7 +643,7 @@ export default function AdminPanel() {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           {isImageSrc(b.emoji) ? (
-                            <img src={b.emoji} alt={b.title} className="w-10 h-10 object-cover rounded-lg border" />
+                            <img src={b.emoji} alt={b.title} className="w-14 h-10 object-contain rounded-lg border border-green-deep/10" style={{ backgroundColor: '#f4f7f2' }} />
                           ) : (
                             <span className="text-2xl">{b.emoji}</span>
                           )}
@@ -1035,7 +1035,7 @@ export default function AdminPanel() {
                     {basketEmoji && (
                       <div className="w-12 h-12 rounded-xl border flex items-center justify-center overflow-hidden bg-gray-50">
                         {isImageSrc(basketEmoji) ? (
-                          <img src={basketEmoji} alt="Preview" className="w-full h-full object-cover" />
+                          <img src={basketEmoji} alt="Preview" className="w-full h-full object-contain" style={{ backgroundColor: '#f4f7f2' }} />
                         ) : (
                           <span className="text-2xl">{basketEmoji}</span>
                         )}

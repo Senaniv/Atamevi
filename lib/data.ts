@@ -201,7 +201,7 @@ export const READY_BASKETS: ReadyBasketDef[] = [
     id: 'xengel',
     title: 'Xəngəl Səbəti',
     subtitle: 'Kənd süfrəsinin ən klassik dadı',
-    emoji: '🍽️',
+    emoji: '/baskets/xengel.webp',
     items: [
       { productId: 'katiq', qty: 2 },
       { productId: 'butter', qty: 0.5 },
@@ -214,7 +214,7 @@ export const READY_BASKETS: ReadyBasketDef[] = [
     id: 'breakfast',
     title: 'Səhər Yeməyi Səbəti',
     subtitle: '3 günlük ailə səhər yeməyi dəsti',
-    emoji: '🌅',
+    emoji: '/baskets/breakfast.webp',
     items: [
       { productId: 'egg', qty: 20 },
       { productId: 'milk', qty: 3 },
@@ -229,7 +229,7 @@ export const READY_BASKETS: ReadyBasketDef[] = [
     id: 'eloba',
     title: 'El Oba Səbəti',
     subtitle: 'Mövsümə uyğun bütün məhsullar',
-    emoji: '🧺',
+    emoji: '/baskets/eloba.webp',
     items: [
       { productId: 'egg', qty: 20 },
       { productId: 'milk', qty: 2 },
@@ -262,11 +262,11 @@ export const BLOG_POSTS: BlogPost[] = [
       'Tovuz dağlarında yığılan xam bal immunitet sistemini gücləndirir, antibakterial xüsusiyyətlərə malikdir və enerji mənbəyi kimi ümumi sağlamlığa böyük töhfə verir.',
     content:
       'Tovuz dağlarının yüksək çəmənliklərində müxtəlif dağ çiçəklərindən toplanan xam bal termik emaldan keçmədiyi üçün bütün təbii fermentlərini, vitamin və minerallarını qoruyur. Səhər acqarına ilıq su və ya qaymaqla bir çay qaşığı məcun bal qəbul etmək həm enerji verir, həm də mövsümi soyuqdəymələrə qarşı orqanizmin müqavimətini artırır. Balı həmişə quru, sərin və günəş işığından uzaq yerdə saxlamaq tövsiyə olunur.',
-    emoji: '🍯',
+    emoji: '/blog/blog1.webp',
     readTime: '3 dəq',
     category: 'Sağlamlıq',
     accent: '#d97706',
-    bg: '#fffbeb',
+    bg: '#fdf4dc',
   },
   {
     id: 'blog2',
@@ -275,11 +275,11 @@ export const BLOG_POSTS: BlogPost[] = [
       'Sənaye yağlarından fərqli olaraq nehrə yağı omega-3 və K2 vitamini baxımından zəngindir, ürək sağlamlığını dəstəkləyir və immun sisteminizi möhkəmləndirir.',
     content:
       'Ənənəvi nehrə üsulu ilə təbii kənd qatığından çalınan sarı yağ özünəməxsus ətri və tərkibi ilə seçilir. Sərbəst otlayan inəklərin südündən hazırlandığı üçün yağda həll olunan A, D, E və K2 vitaminləri ilə zəngindir. İsti xəngəl, kətə, səhər yeməyi və uşaq qidaları üçün ideal seçimdir.',
-    emoji: '🧈',
+    emoji: '/blog/blog2.webp',
     readTime: '4 dəq',
     category: 'Qida Elmi',
     accent: '#b45309',
-    bg: '#fef3c7',
+    bg: '#faf0cf',
   },
   {
     id: 'blog3',
@@ -288,11 +288,11 @@ export const BLOG_POSTS: BlogPost[] = [
       'Omega-6/Omega-3 nisbəti, D vitamini miqdarı, sarısının rəngi — kənd yumurtasını fərqli edən elmi faktlar. Oxuyun, seçiminizi bilin.',
     content:
       'Sərbəst gəzən kənd toyuqları təbii ot, toxum və günəş işığı ilə qidalandığı üçün onların yumurtası daha parlaq narıncı sarıya, daha sıx ağa və daha zəngin qida dəyərinə malik olur. Araşdırmalar göstərir ki, kənd yumurtasında D vitamini və omega-3 yağ turşularının miqdarı qapalı şəraitdə yetişdirilən toyuqların yumurtası ilə müqayisədə daha yüksəkdir.',
-    emoji: '🥚',
+    emoji: '/blog/blog3.webp',
     readTime: '5 dəq',
     category: 'Müqayisə',
     accent: '#2d5a27',
-    bg: '#f0fdf4',
+    bg: '#eaf5e6',
   },
 ]
 
@@ -449,7 +449,23 @@ export const getServerProducts = productsStore.getServerSnapshot
 export const subscribeProducts = productsStore.subscribe
 export const setStoredProducts = productsStore.save
 
-const basketsStore = createStoredCollection<ReadyBasketDef[]>('atam_baskets', 'atam_baskets_change', READY_BASKETS)
+const DEFAULT_BASKET_IMAGES: Record<string, string> = {
+  xengel: '/baskets/xengel.webp',
+  breakfast: '/baskets/breakfast.webp',
+  eloba: '/baskets/eloba.webp',
+}
+
+function migrateBaskets(baskets: ReadyBasketDef[]): ReadyBasketDef[] {
+  return baskets.map((b) => {
+    const defaultImg = DEFAULT_BASKET_IMAGES[b.id]
+    if (defaultImg && !isImageSrc(b.emoji)) {
+      return { ...b, emoji: defaultImg }
+    }
+    return b
+  })
+}
+
+const basketsStore = createStoredCollection<ReadyBasketDef[]>('atam_baskets', 'atam_baskets_change', READY_BASKETS, migrateBaskets)
 export const getStoredBaskets = basketsStore.getSnapshot
 export const getServerBaskets = basketsStore.getServerSnapshot
 export const subscribeBaskets = basketsStore.subscribe
