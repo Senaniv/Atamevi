@@ -23,7 +23,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.62)' }}>
-              Kənd toyuğu yumurtasından tutmuş dağ balına — hər məhsul Tovuz dağlarından birbaşa sizin süfrənizə çatır.
+              Kənd yumurtasından tutmuş dağ balına — hər məhsul Tovuz dağlarından birbaşa sizin süfrənizə çatır.
             </p>
           </div>
 

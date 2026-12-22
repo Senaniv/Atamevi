@@ -65,7 +65,7 @@ export default function HeroSection() {
         </h1>
 
         <p className="text-lg md:text-xl max-w-xl mx-auto mb-10 leading-relaxed" style={{ color: 'rgba(255,255,255,0.92)', textShadow: '0 2px 10px rgba(0,0,0,0.75)' }}>
-          Kənd toyuğu yumurtasından tutmuş dağ balına — hər məhsul{' '}
+          Kənd yumurtasından tutmuş dağ balına — hər məhsul{' '}
           <strong className="font-semibold" style={{ color: '#c8f5b0' }}>
             Təbii, Təmiz, Kəndin ətri ilə
           </strong>{' '}
