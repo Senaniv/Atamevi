@@ -157,7 +157,7 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
                     src={basket.emoji}
                     alt={basket.title}
                     loading="lazy"
-                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
                   <span className="text-5xl">{basket.emoji}</span>
