@@ -54,6 +54,12 @@ body {
   background-attachment: fixed;
   font-family: var(--font-inter), sans-serif;
   color: #2c2c2c;
+  font-variant-numeric: lining-nums;
+}
+
+.font-playfair {
+  font-family: var(--font-playfair), serif;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 ::-webkit-scrollbar { width: 6px; }
