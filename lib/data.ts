@@ -301,7 +301,7 @@ export interface FAQItem {
 export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'faq1',
-    question: 'Bakıya çatdırılma neçə günə çəkir?',
+    question: 'Bakıya çatdırılma neçə gün çəkir?',
     answer:
       'Sifarişiniz qəbul edildikdən sonra Tovuzdan Bakıya standart çatdırılma 1–2 iş günü ərzində həyata keçirilir. Cümə axşamı saat 18:00-dan sonra verilən sifarişlər növbəti həftənin başında çatdırılır.',
   },
@@ -390,8 +390,9 @@ function migrateFAQs(faqs: FAQItem[]): FAQItem[] {
   return faqs.map((item) => {
     if (item.id === 'faq1') {
       const question =
-        item.question === 'Tovuza çatdırılma neçə günə aparır?'
-          ? 'Bakıya çatdırılma neçə günə çəkir?'
+        item.question === 'Tovuza çatdırılma neçə günə aparır?' ||
+        item.question === 'Bakıya çatdırılma neçə günə çəkir?'
+          ? 'Bakıya çatdırılma neçə gün çəkir?'
           : item.question
       const answer = item.answer.replace('Tovuz kəndindən Bakıya', 'Tovuzdan Bakıya')
       return { ...item, question, answer }
