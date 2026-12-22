@@ -9,7 +9,6 @@ interface Review {
   role: string
   text: string
   avatar: string
-  location?: string
   rating: number
 }
 
@@ -92,6 +91,8 @@ export default function ReviewsSection() {
       onMouseEnter={() => setIsPlaying(false)}
       onMouseLeave={() => setIsPlaying(true)}
       onTouchStart={() => setIsPlaying(false)}
+      onTouchEnd={() => setIsPlaying(true)}
+      onTouchCancel={() => setIsPlaying(true)}
     >
       {/* Title */}
       <div className="flex flex-col items-center text-center mb-10 px-4">

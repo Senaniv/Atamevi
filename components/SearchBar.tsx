@@ -12,8 +12,8 @@ export default function SearchBar({ value, onChange }: SearchBarProps) {
     <div className="mt-10 mb-8" id="products">
       <div className="flex items-center justify-between mb-4">
         <h2
-          className="text-2xl md:text-3xl font-bold"
-          style={{ fontFamily: "'Playfair Display', serif", color: '#2d5a27' }}
+          className="text-2xl md:text-3xl font-bold font-playfair"
+          style={{ color: '#2d5a27' }}
         >
           Bütün Məhsullar
         </h2>

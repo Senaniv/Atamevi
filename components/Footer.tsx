@@ -18,10 +18,7 @@ export default function Footer() {
               <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}>
                 <Leaf size={18} color="white" strokeWidth={2.5} />
               </div>
-              <span
-                className="font-bold text-xl text-white"
-                style={{ fontFamily: "'Playfair Display', serif" }}
-              >
+              <span className="font-bold text-xl text-white font-playfair">
                 Atam Evi
               </span>
             </div>
@@ -34,14 +31,21 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Keçidlər</h4>
             <ul className="space-y-2.5">
-              {['Məhsullar', 'Hazır Səbətlər', 'Blog', 'Haqqımızda', 'Əlaqə'].map((l) => (
-                <li key={l}>
+              {[
+                { label: 'Məhsullar', href: '#products' },
+                { label: 'Hazır Səbətlər', href: '#baskets' },
+                { label: 'Blog', href: '#blog' },
+                { label: 'Haqqımızda', href: '#haqqimizda' },
+                { label: 'Rəylər', href: '#reviews' },
+                { label: 'FAQ', href: '#faq' },
+              ].map((l) => (
+                <li key={l.label}>
                   <a
-                    href="#"
+                    href={l.href}
                     className="text-sm transition-opacity hover:opacity-100"
                     style={{ color: 'rgba(255,255,255,0.60)' }}
                   >
-                    {l}
+                    {l.label}
                   </a>
                 </li>
               ))}
@@ -105,11 +109,12 @@ export default function Footer() {
             © 2026 Atam Evi. Bütün hüquqlar qorunur.
           </p>
           <div className="flex gap-4">
-            {['Məxfilik Siyasəti', 'İstifadə Şərtləri'].map((t) => (
-              <a key={t} href="#" className="text-xs hover:opacity-100 transition-opacity" style={{ color: 'rgba(255,255,255,0.40)' }}>
-                {t}
-              </a>
-            ))}
+            <a href="#delivery" className="text-xs hover:opacity-100 transition-opacity" style={{ color: 'rgba(255,255,255,0.40)' }}>
+              Çatdırılma Şərtləri
+            </a>
+            <a href="#faq" className="text-xs hover:opacity-100 transition-opacity" style={{ color: 'rgba(255,255,255,0.40)' }}>
+              Suallar
+            </a>
           </div>
         </div>
 

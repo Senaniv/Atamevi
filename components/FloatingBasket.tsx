@@ -1,11 +1,21 @@
 'use client'
 
-import { useState } from 'react'
-import { Trash2, ShoppingBasket, Plus, Minus, X, ChevronUp, ChevronDown, CheckCircle, MapPin, Phone } from 'lucide-react'
-import { CartItem, Product, getStoredOrders, setStoredOrders, Order } from '@/lib/data'
+import { useState, useEffect } from 'react'
+import { Trash2, Plus, Minus, X, ChevronUp, ChevronDown, CheckCircle } from 'lucide-react'
+import {
+  CartItem,
+  Product,
+  DELIVERY_FEE,
+  getStoredOrders,
+  setStoredOrders,
+  generateId,
+  Order,
+} from '@/lib/data'
 
 interface FloatingBasketProps {
   cart: CartItem[]
+  open: boolean
+  onOpenChange: (open: boolean) => void
   onUpdateQty: (p: Product, qty: number) => void
   onClear: () => void
 }
@@ -15,10 +25,21 @@ function formatQty(qty: number, unit: string): string {
   return `${qty % 1 === 0 ? qty.toFixed(0) : qty.toFixed(1)} ${unit}`
 }
 
-export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingBasketProps) {
-  const [open, setOpen] = useState(false)
+export default function FloatingBasket({ cart, open, onOpenChange, onUpdateQty, onClear }: FloatingBasketProps) {
   const [showCheckout, setShowCheckout] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
+
+  useEffect(() => {
+    if (!showCheckout && !showSuccess) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowCheckout(false)
+        setShowSuccess(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showCheckout, showSuccess])
 
   // Form states
   const [name, setName] = useState('')
@@ -27,7 +48,7 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
   const [deliveryMethod, setDeliveryMethod] = useState<'delivery' | 'bus'>('delivery')
 
   const totalItemsPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0)
-  const deliveryCost = deliveryMethod === 'delivery' ? 3 : 0
+  const deliveryCost = deliveryMethod === 'delivery' ? DELIVERY_FEE : 0
   const finalTotal = totalItemsPrice + deliveryCost
   const hasItems = cart.length > 0
 
@@ -40,14 +61,14 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
 
     // Build order object
     const newOrder: Order = {
-      id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: generateId('ORD').toUpperCase(),
       customerName: name,
       customerSurname: surname,
       phone: phone,
       date: new Date().toISOString().split('T')[0],
       items: itemsDescription,
       total: finalTotal,
-      deliveryMethod: deliveryMethod === 'delivery' ? 'Ünvana (3 AZN)' : 'Avtovağzala (Pulsuz)',
+      deliveryMethod: deliveryMethod === 'delivery' ? `Ünvana (${DELIVERY_FEE} AZN)` : 'Avtovağzala (Pulsuz)',
       status: 'Gözləmədə'
     }
 
@@ -73,7 +94,7 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
       {open && (
         <div
           className="fixed inset-0 z-40 bg-black/25 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none"
-          onClick={() => setOpen(false)}
+          onClick={() => onOpenChange(false)}
         />
       )}
 
@@ -110,7 +131,7 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
                 </div>
               </div>
               <button
-                onClick={() => setOpen(false)}
+                onClick={() => onOpenChange(false)}
                 className="text-white/80 hover:text-white transition-colors"
                 aria-label="Bağla"
               >
@@ -220,7 +241,7 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
             if (showCheckout) {
               setShowCheckout(false)
             } else {
-              setOpen((v) => !v)
+              onOpenChange(!open)
             }
           }}
           className="relative flex items-center gap-2.5 pl-4 pr-5 py-3.5 rounded-2xl text-white font-bold text-sm transition-all hover:scale-105 active:scale-95 shadow-lg"
@@ -253,9 +274,15 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
 
       {/* Checkout Form Modal */}
       {showCheckout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          onClick={() => setShowCheckout(false)}
+          role="dialog"
+          aria-modal="true"
+        >
           <div
             className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-green-deep/10 animate-fade-up"
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-green-deep text-white">
@@ -328,7 +355,7 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
                         <p className="text-[11px] text-gray-400 mt-0.5">Bakı və Tovuz daxili qapıya təslim</p>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-brown">+3.00 AZN</span>
+                    <span className="text-xs font-bold text-brown font-playfair">+{DELIVERY_FEE.toFixed(2)} AZN</span>
                   </label>
 
                   <label
@@ -360,15 +387,15 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
               <div className="bg-cream p-4 rounded-2xl border border-green-deep/5 space-y-2">
                 <div className="flex justify-between text-xs text-gray-500">
                   <span>Məhsullar:</span>
-                  <span>{totalItemsPrice.toFixed(2)} AZN</span>
+                  <span className="font-playfair font-bold">{totalItemsPrice.toFixed(2)} AZN</span>
                 </div>
                 <div className="flex justify-between text-xs text-gray-500">
                   <span>Çatdırılma haqqı:</span>
-                  <span>{deliveryCost > 0 ? `${deliveryCost.toFixed(2)} AZN` : 'Pulsuz'}</span>
+                  <span className="font-playfair font-bold">{deliveryCost > 0 ? `${deliveryCost.toFixed(2)} AZN` : 'Pulsuz'}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold text-green-deep pt-2 border-t border-green-deep/10">
                   <span>Cəmi Ödəniləcək:</span>
-                  <span className="text-brown">{finalTotal.toFixed(2)} AZN</span>
+                  <span className="text-brown font-playfair">{finalTotal.toFixed(2)} AZN</span>
                 </div>
               </div>
 
@@ -395,8 +422,16 @@ export default function FloatingBasket({ cart, onUpdateQty, onClear }: FloatingB
 
       {/* Success Modal */}
       {showSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center border border-green-deep/10 animate-fade-up">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          onClick={() => setShowSuccess(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center border border-green-deep/10 animate-fade-up"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-16 h-16 rounded-full bg-green-pale flex items-center justify-center text-green-deep mx-auto mb-4">
               <CheckCircle size={36} />
             </div>

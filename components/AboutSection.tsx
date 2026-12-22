@@ -1,6 +1,7 @@
 'use client'
 
-import { Info, Truck, ShieldCheck, MapPin, Phone, HelpCircle } from 'lucide-react'
+import { Info, Truck, Phone, HelpCircle } from 'lucide-react'
+import { DELIVERY_FEE } from '@/lib/data'
 
 export default function AboutSection() {
   return (
@@ -25,9 +26,9 @@ export default function AboutSection() {
                 <Info size={20} style={{ color: '#2d5a27' }} />
               </div>
               <div>
-                <h2 
-                  className="text-2xl md:text-3xl font-bold" 
-                  style={{ fontFamily: "'Playfair Display', serif", color: '#2d5a27' }}
+                <h2
+                  className="text-2xl md:text-3xl font-bold font-playfair"
+                  style={{ color: '#2d5a27' }}
                 >
                   Haqqımızda
                 </h2>
@@ -85,10 +86,7 @@ export default function AboutSection() {
               <span className="px-3 py-1.5 rounded-full bg-white/15 text-white text-xs md:text-sm font-extrabold tracking-widest uppercase">
                 ÇATDIRILMA XİDMƏTİ
               </span>
-              <h3 
-                className="text-2xl md:text-3xl font-bold text-white mt-4" 
-                style={{ fontFamily: "'Playfair Display', serif" }}
-              >
+              <h3 className="text-2xl md:text-3xl font-bold text-white mt-4 font-playfair">
                 Hörmətli müştərilər!
               </h3>
               <p className="text-sm md:text-base text-white/90 mt-2 font-medium">
@@ -122,11 +120,11 @@ export default function AboutSection() {
                   </div>
                   <div>
                     <h5 className="font-bold text-sm md:text-base text-white">Ünvana Çatdırılma</h5>
-                    <p className="text-xs md:text-sm text-white/80 mt-0.5">Bakı daxili birbaşa ünvana çatdırılma</p>
+                    <p className="text-xs md:text-sm text-white/80 mt-0.5">Bakı və Tovuz daxili birbaşa ünvana çatdırılma</p>
                   </div>
                 </div>
                 <span className="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs md:text-sm font-black uppercase tracking-wider shrink-0">
-                  ƏLAVƏ ÖDƏNİŞLƏ
+                  +{DELIVERY_FEE} AZN
                 </span>
               </div>
             </div>

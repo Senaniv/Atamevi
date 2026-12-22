@@ -3,13 +3,13 @@ import { Playfair_Display, Inter } from 'next/font/google'
 import './globals.css'
 
 const playfair = Playfair_Display({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   variable: '--font-playfair',
   display: 'swap',
 })
 
 const inter = Inter({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   variable: '--font-inter',
   display: 'swap',
 })
@@ -31,7 +31,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="az" className={`${playfair.variable} ${inter.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="az" className={`${playfair.variable} ${inter.variable} h-full antialiased scroll-smooth`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>{children}</body>
     </html>
   )

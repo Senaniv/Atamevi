@@ -5,9 +5,10 @@ import { useState } from 'react'
 
 interface NavbarProps {
   cartCount: number
+  onOpenBasket?: () => void
 }
 
-export default function Navbar({ cartCount }: NavbarProps) {
+export default function Navbar({ cartCount, onOpenBasket }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const links = [
@@ -36,8 +37,8 @@ export default function Navbar({ cartCount }: NavbarProps) {
               <Leaf size={18} color="white" strokeWidth={2.5} />
             </div>
             <span
-              className="font-bold text-xl tracking-tight"
-              style={{ fontFamily: "'Playfair Display', serif", color: '#2d5a27' }}
+              className="font-bold text-xl tracking-tight font-playfair"
+              style={{ color: '#2d5a27' }}
             >
               Atam Evi
             </span>
@@ -73,9 +74,10 @@ export default function Navbar({ cartCount }: NavbarProps) {
               <span>070 677 44 07</span>
             </a>
 
-            <a
-              href="#basket"
-              className="relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95 shadow-sm"
+            <button
+              type="button"
+              onClick={onOpenBasket}
+              className="relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95 shadow-sm cursor-pointer"
               style={{ backgroundColor: '#8b5a2b' }}
             >
               <ShoppingBasket size={16} />
@@ -85,10 +87,10 @@ export default function Navbar({ cartCount }: NavbarProps) {
                   className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center text-white"
                   style={{ backgroundColor: '#2d5a27' }}
                 >
-                  {cartCount > 99 ? '99+' : Math.floor(cartCount)}
+                  {cartCount > 99 ? '99+' : cartCount}
                 </span>
               )}
-            </a>
+            </button>
 
             {/* Mobile hamburger */}
             <button

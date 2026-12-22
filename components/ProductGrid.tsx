@@ -18,6 +18,7 @@ const TAG_COLORS: Record<string, { bg: string; text: string }> = {
   Ənənəvi:          { bg: '#fef9e7', text: '#b45309' },
   Mövsümi:          { bg: '#e0f2fe', text: '#0369a1' },
   Təzə:             { bg: '#f0fdf4', text: '#2d5a27' },
+  Yeni:             { bg: '#fce7f3', text: '#be185d' },
 }
 
 function formatQty(qty: number, unit: string): string {
@@ -99,8 +100,8 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
               </span>
 
               <h3
-                className="font-bold text-sm sm:text-lg mt-0.5 sm:mt-1 mb-1 truncate"
-                style={{ fontFamily: "'Playfair Display', serif", color: '#1a2e17' }}
+                className="font-bold text-sm sm:text-lg mt-0.5 sm:mt-1 mb-1 truncate font-playfair"
+                style={{ color: '#1a2e17' }}
               >
                 {product.title}
               </h3>
@@ -113,8 +114,8 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 mb-3">
                 <div>
                   <span
-                    className="text-sm sm:text-xl font-bold"
-                    style={{ color: '#8b5a2b', fontFamily: "'Playfair Display', serif" }}
+                    className="text-sm sm:text-xl font-bold font-playfair"
+                    style={{ color: '#8b5a2b' }}
                   >
                     {product.price.toFixed(2)} AZN
                   </span>

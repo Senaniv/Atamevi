@@ -1,19 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { ChevronDown, HelpCircle } from 'lucide-react'
-import { getStoredFAQs, FAQItem } from '@/lib/data'
+import { getStoredFAQs, getServerFAQs, subscribeFAQs } from '@/lib/data'
 
 export default function FAQSection() {
-  const [faqs, setFaqs] = useState<FAQItem[]>([])
+  const faqs = useSyncExternalStore(subscribeFAQs, getStoredFAQs, getServerFAQs)
   const [openId, setOpenId] = useState<string | null>(null)
-
-  useEffect(() => {
-    setFaqs(getStoredFAQs())
-    const handleFaqsChange = () => setFaqs(getStoredFAQs())
-    window.addEventListener('atam_faqs_change', handleFaqsChange)
-    return () => window.removeEventListener('atam_faqs_change', handleFaqsChange)
-  }, [])
 
   const toggle = (id: string) => setOpenId((prev) => (prev === id ? null : id))
 
@@ -28,8 +21,8 @@ export default function FAQSection() {
         </div>
         <div>
           <h2
-            className="text-2xl md:text-3xl font-bold"
-            style={{ fontFamily: "'Playfair Display', serif", color: '#2d5a27' }}
+            className="text-2xl md:text-3xl font-bold font-playfair"
+            style={{ color: '#2d5a27' }}
           >
             Tez-tez Verilən Suallar
           </h2>

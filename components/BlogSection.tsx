@@ -1,11 +1,21 @@
 'use client'
 
-import { useRef } from 'react'
-import { Clock, Tag, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
-import { BLOG_POSTS } from '@/lib/data'
+import { useRef, useState, useEffect } from 'react'
+import { Clock, Tag, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { BLOG_POSTS, BlogPost } from '@/lib/data'
 
 export default function BlogSection() {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [activePost, setActivePost] = useState<BlogPost | null>(null)
+
+  useEffect(() => {
+    if (!activePost) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActivePost(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activePost])
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -64,6 +74,7 @@ export default function BlogSection() {
         {BLOG_POSTS.map((post) => (
           <article
             key={post.id}
+            onClick={() => setActivePost(post)}
             className="flex-shrink-0 w-[calc(50%-8px)] sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] snap-start rounded-2xl sm:rounded-3xl overflow-hidden border cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg"
             style={{
               backgroundColor: 'white',
@@ -112,7 +123,12 @@ export default function BlogSection() {
               </p>
 
               <button
-                className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold transition-opacity hover:opacity-70"
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setActivePost(post)
+                }}
+                className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold transition-opacity hover:opacity-70 cursor-pointer"
                 style={{ color: post.accent }}
               >
                 Oxu <ArrowRight size={10} />
@@ -121,6 +137,72 @@ export default function BlogSection() {
           </article>
         ))}
       </div>
+
+      {/* Blog reader modal */}
+      {activePost && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+          onClick={() => setActivePost(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="blog-modal-title"
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-green-deep/10 animate-fade-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="h-36 flex items-center justify-center text-6xl relative"
+              style={{ backgroundColor: activePost.bg }}
+            >
+              {activePost.emoji}
+              <button
+                type="button"
+                onClick={() => setActivePost(null)}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-gray-700 transition-colors cursor-pointer"
+                aria-label="Bağla"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-6">
+              <div className="flex items-center gap-3 mb-3">
+                <span
+                  className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full"
+                  style={{ backgroundColor: activePost.bg, color: activePost.accent }}
+                >
+                  <Tag size={11} />
+                  {activePost.category}
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                  <Clock size={11} />
+                  {activePost.readTime}
+                </span>
+              </div>
+              <h3
+                id="blog-modal-title"
+                className="font-bold text-xl font-playfair mb-3"
+                style={{ color: '#1a2e17' }}
+              >
+                {activePost.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-gray-600 mb-3">
+                {activePost.excerpt}
+              </p>
+              <p className="text-sm leading-relaxed text-gray-700">
+                {activePost.content}
+              </p>
+              <button
+                type="button"
+                onClick={() => setActivePost(null)}
+                className="mt-6 w-full py-2.5 rounded-xl bg-green-deep hover:bg-green-hover text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Bağla
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

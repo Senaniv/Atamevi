@@ -1,6 +1,6 @@
 'use client'
 
-import { Truck, ShieldCheck, PhoneCall } from 'lucide-react'
+import { Truck, ShieldCheck } from 'lucide-react'
 
 export default function DeliveryBanner() {
   return (

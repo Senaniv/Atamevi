@@ -2,11 +2,7 @@
 
 import { ShoppingBasket, Sparkles } from 'lucide-react'
 
-interface HeroSectionProps {
-  productCount: number
-}
-
-export default function HeroSection({ productCount }: HeroSectionProps) {
+export default function HeroSection() {
   return (
     <section
       className="relative overflow-hidden bg-cover bg-center"
@@ -56,9 +52,8 @@ export default function HeroSection({ productCount }: HeroSectionProps) {
         </div>
 
         <h1
-          className="text-4xl md:text-6xl font-bold text-white leading-tight mb-4"
+          className="text-4xl md:text-6xl font-bold text-white leading-tight mb-4 font-playfair"
           style={{
-            fontFamily: "'Playfair Display', serif",
             textShadow: '0 4px 16px rgba(14, 31, 12, 0.85)'
           }}
         >

@@ -25,6 +25,29 @@ export interface ReadyBasketDef {
   totalLabel: string
 }
 
+export const DELIVERY_FEE = 3
+
+export function roundQty(qty: number): number {
+  return Math.round(qty * 100) / 100
+}
+
+export function calculateBasketTotal(
+  items: { productId: string; qty: number }[],
+  products: Product[]
+): number {
+  return items.reduce((sum, item) => {
+    const product = products.find((p) => p.id === item.productId)
+    return product ? sum + product.price * item.qty : sum
+  }, 0)
+}
+
+export function generateId(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID().slice(0, 8)}`
+  }
+  return `${prefix}-${Math.random().toString(36).slice(2, 10)}`
+}
+
 export const PRODUCTS: Product[] = [
   {
     id: 'egg',
@@ -78,7 +101,7 @@ export const PRODUCTS: Product[] = [
     unit: 'kq',
     step: 0.5,
     emoji: '🧈',
-    description: 'Geleneksel nehrə üsulu ilə hazırlanan təbii sarı yağ.',
+    description: 'Ənənəvi nehrə üsulu ilə hazırlanan təbii sarı yağ.',
     tag: 'Ənənəvi',
   },
   {
@@ -89,7 +112,7 @@ export const PRODUCTS: Product[] = [
     unit: 'kq',
     step: 0.5,
     emoji: '🧀',
-    description: 'Duzlu suda yetişdirilmiş, əl ilə hazırlanan ağ peynir.',
+    description: 'Duzlu suda yetişdirilmiş, əl ilə hazırlanan ağ pendir.',
   },
   {
     id: 'katiq',
@@ -99,7 +122,7 @@ export const PRODUCTS: Product[] = [
     unit: 'l',
     step: 1,
     emoji: '🫙',
-    description: 'Qaynaq südündən hazırlanmış, kremlə qaymaqlı ev qatığı.',
+    description: 'Qaynaq südündən hazırlanmış, qaymaqlı ev qatığı.',
   },
   {
     id: 'walnut',
@@ -181,12 +204,12 @@ export const READY_BASKETS: ReadyBasketDef[] = [
       { productId: 'cheese', qty: 0.5 },
       { productId: 'egg', qty: 10 },
     ],
-    totalLabel: '≈ 24 AZN dəyərindədir',
+    totalLabel: '≈ 25.50 AZN dəyərindədir',
   },
   {
     id: 'breakfast',
     title: 'Səhər Yeməyi Səbəti',
-    subtitle: '3 günlük aile səhər yeməyi dəsti',
+    subtitle: '3 günlük ailə səhər yeməyi dəsti',
     emoji: '🌅',
     items: [
       { productId: 'egg', qty: 20 },
@@ -196,7 +219,7 @@ export const READY_BASKETS: ReadyBasketDef[] = [
       { productId: 'cheese', qty: 0.5 },
       { productId: 'katiq', qty: 1 },
     ],
-    totalLabel: '≈ 41 AZN dəyərindədir',
+    totalLabel: '≈ 44.10 AZN dəyərindədir',
   },
   {
     id: 'eloba',
@@ -211,16 +234,30 @@ export const READY_BASKETS: ReadyBasketDef[] = [
       { productId: 'tomato', qty: 2 },
       { productId: 'alca', qty: 1 },
     ],
-    totalLabel: '≈ 30 AZN dəyərindədir',
+    totalLabel: '≈ 25.70 AZN dəyərindədir',
   },
 ]
 
-export const BLOG_POSTS = [
+export interface BlogPost {
+  id: string
+  title: string
+  excerpt: string
+  content: string
+  emoji: string
+  readTime: string
+  category: string
+  accent: string
+  bg: string
+}
+
+export const BLOG_POSTS: BlogPost[] = [
   {
     id: 'blog1',
     title: 'Məcun Balın Möcüzələri',
     excerpt:
-      'Tovuz dağlarında yığılan xam bal bağışıqlıq sistemini gücləndirir, antibakterial xüsusiyyətlərə malikdir və enerji mənbəyi kimi ümumi sağlamlığa böyük töhfə verir.',
+      'Tovuz dağlarında yığılan xam bal immunitet sistemini gücləndirir, antibakterial xüsusiyyətlərə malikdir və enerji mənbəyi kimi ümumi sağlamlığa böyük töhfə verir.',
+    content:
+      'Tovuz dağlarının yüksək çəmənliklərində müxtəlif dağ çiçəklərindən toplanan xam bal termik emaldan keçmədiyi üçün bütün təbii fermentlərini, vitamin və minerallarını qoruyur. Səhər acqarına ilıq su və ya qaymaqla bir çay qaşığı məcun bal qəbul etmək həm enerji verir, həm də mövsümi soyuqdəymələrə qarşı orqanizmin müqavimətini artırır. Balı həmişə quru, sərin və günəş işığından uzaq yerdə saxlamaq tövsiyə olunur.',
     emoji: '🍯',
     readTime: '3 dəq',
     category: 'Sağlamlıq',
@@ -232,6 +269,8 @@ export const BLOG_POSTS = [
     title: 'Nehrə Yağının Faydaları',
     excerpt:
       'Sənaye yağlarından fərqli olaraq nehrə yağı omega-3 və K2 vitamini baxımından zəngindir, ürək sağlamlığını dəstəkləyir və immun sisteminizi möhkəmləndirir.',
+    content:
+      'Ənənəvi nehrə üsulu ilə təbii kənd qatığından çalınan sarı yağ özünəməxsus ətri və tərkibi ilə seçilir. Sərbəst otlayan inəklərin südündən hazırlandığı üçün yağda həll olunan A, D, E və K2 vitaminləri ilə zəngindir. İsti xəngəl, kətə, səhər yeməyi və uşaq qidaları üçün ideal seçimdir.',
     emoji: '🧈',
     readTime: '4 dəq',
     category: 'Qida Elmi',
@@ -243,6 +282,8 @@ export const BLOG_POSTS = [
     title: 'Kənd vs Fabrik Yumurtası',
     excerpt:
       'Omega-6/Omega-3 nisbəti, D vitamini miqdarı, sarısının rəngi — kənd yumurtasını fərqli edən elmi faktlar. Oxuyun, seçiminizi bilin.',
+    content:
+      'Sərbəst gəzən kənd toyuqları təbii ot, toxum və günəş işığı ilə qidalandığı üçün onların yumurtası daha parlaq narıncı sarıya, daha sıx ağa və daha zəngin qida dəyərinə malik olur. Araşdırmalar göstərir ki, kənd yumurtasında D vitamini və omega-3 yağ turşularının miqdarı qapalı şəraitdə yetişdirilən toyuqların yumurtası ilə müqayisədə daha yüksəkdir.',
     emoji: '🥚',
     readTime: '5 dəq',
     category: 'Müqayisə',
@@ -260,7 +301,7 @@ export interface FAQItem {
 export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'faq1',
-    question: 'Tovuza çatdırılma neçə günə aparır?',
+    question: 'Bakıya çatdırılma neçə günə çəkir?',
     answer:
       'Sifarişiniz qəbul edildikdən sonra Tovuz kəndindən Bakıya standart çatdırılma 1–2 iş günü ərzində həyata keçirilir. Cümə axşamı saat 18:00-dan sonra verilən sifarişlər növbəti həftənin başında çatdırılır.',
   },
@@ -274,64 +315,88 @@ export const FAQ_ITEMS: FAQItem[] = [
     id: 'faq3',
     question: 'Özüm istədiyim məhsulları seçib fərdi səbət yarada bilərəmmi?',
     answer:
-      'Əlbəttə! Saytımızda istədiyiniz məhsulları gramm/litr/ədəd üzrə özünüz seçib "Səbəti Özün Yığ" funksiyasından istifadə edə bilərsiniz. Hazır səbətlər isə tez sifarişçilər üçün nəzərdə tutulub.',
+      'Əlbəttə! Saytımızda istədiyiniz məhsulları qram/litr/ədəd üzrə özünüz seçib "Səbəti Özün Yığ" funksiyasından istifadə edə bilərsiniz. Hazır səbətlər isə tez sifarişçilər üçün nəzərdə tutulub.',
   },
   {
     id: 'faq4',
     question: 'Məhsulların keyfiyyətinə zəmanət verirsinizmi?',
     answer:
-      'Hər məhsul bilavasitə Tovuz kənd ailələrindən, mənşəyi məlum fermalardan temin edilir. Çatdırılma zamanı hər hansı keyfiyyət problemi yaranarsa, sifarişi 24 saat ərzində tam geri qaytarırıq.',
+      'Hər məhsul bilavasitə Tovuz kənd ailələrindən, mənşəyi məlum fermalardan təmin edilir. Çatdırılma zamanı hər hansı keyfiyyət problemi yaranarsa, sifarişi 24 saat ərzində tam geri qaytarırıq.',
   },
 ]
 
-export function getStoredFAQs(): FAQItem[] {
-  if (typeof window === 'undefined') return FAQ_ITEMS
-  const data = localStorage.getItem('atam_faqs')
-  if (data) {
-    try { return JSON.parse(data) } catch (e) { return FAQ_ITEMS }
+// Safe localStorage store factory compatible with React useSyncExternalStore
+function createStoredCollection<T>(key: string, eventName: string, fallback: T) {
+  let cachedRaw: string | null | undefined = undefined
+  let cachedValue: T = fallback
+
+  const getSnapshot = (): T => {
+    if (typeof window === 'undefined') return fallback
+    try {
+      const raw = localStorage.getItem(key)
+      if (raw === cachedRaw) return cachedValue
+      cachedRaw = raw
+      if (!raw) {
+        cachedValue = fallback
+        return cachedValue
+      }
+      cachedValue = JSON.parse(raw) as T
+      return cachedValue
+    } catch {
+      return fallback
+    }
   }
-  localStorage.setItem('atam_faqs', JSON.stringify(FAQ_ITEMS))
-  return FAQ_ITEMS
-}
 
-export function setStoredFAQs(faqs: FAQItem[]) {
-  if (typeof window === 'undefined') return
-  localStorage.setItem('atam_faqs', JSON.stringify(faqs))
-  window.dispatchEvent(new Event('atam_faqs_change'))
-}
+  const getServerSnapshot = (): T => fallback
 
-// Local Storage Helper Utilities
-export function getStoredProducts(): Product[] {
-  if (typeof window === 'undefined') return PRODUCTS
-  const data = localStorage.getItem('atam_products')
-  if (data) {
-    try { return JSON.parse(data) } catch (e) { return PRODUCTS }
+  const subscribe = (callback: () => void): (() => void) => {
+    if (typeof window === 'undefined') return () => {}
+    const onCustom = () => callback()
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === key) callback()
+    }
+    window.addEventListener(eventName, onCustom)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener(eventName, onCustom)
+      window.removeEventListener('storage', onStorage)
+    }
   }
-  localStorage.setItem('atam_products', JSON.stringify(PRODUCTS))
-  return PRODUCTS
-}
 
-export function setStoredProducts(prods: Product[]) {
-  if (typeof window === 'undefined') return
-  localStorage.setItem('atam_products', JSON.stringify(prods))
-  window.dispatchEvent(new Event('atam_products_change'))
-}
-
-export function getStoredBaskets(): ReadyBasketDef[] {
-  if (typeof window === 'undefined') return READY_BASKETS
-  const data = localStorage.getItem('atam_baskets')
-  if (data) {
-    try { return JSON.parse(data) } catch (e) { return READY_BASKETS }
+  const save = (value: T): boolean => {
+    if (typeof window === 'undefined') return false
+    try {
+      const raw = JSON.stringify(value)
+      localStorage.setItem(key, raw)
+      cachedRaw = raw
+      cachedValue = value
+      window.dispatchEvent(new Event(eventName))
+      return true
+    } catch {
+      return false
+    }
   }
-  localStorage.setItem('atam_baskets', JSON.stringify(READY_BASKETS))
-  return READY_BASKETS
+
+  return { getSnapshot, getServerSnapshot, subscribe, save }
 }
 
-export function setStoredBaskets(baskets: ReadyBasketDef[]) {
-  if (typeof window === 'undefined') return
-  localStorage.setItem('atam_baskets', JSON.stringify(baskets))
-  window.dispatchEvent(new Event('atam_baskets_change'))
-}
+const faqsStore = createStoredCollection<FAQItem[]>('atam_faqs', 'atam_faqs_change', FAQ_ITEMS)
+export const getStoredFAQs = faqsStore.getSnapshot
+export const getServerFAQs = faqsStore.getServerSnapshot
+export const subscribeFAQs = faqsStore.subscribe
+export const setStoredFAQs = faqsStore.save
+
+const productsStore = createStoredCollection<Product[]>('atam_products', 'atam_products_change', PRODUCTS)
+export const getStoredProducts = productsStore.getSnapshot
+export const getServerProducts = productsStore.getServerSnapshot
+export const subscribeProducts = productsStore.subscribe
+export const setStoredProducts = productsStore.save
+
+const basketsStore = createStoredCollection<ReadyBasketDef[]>('atam_baskets', 'atam_baskets_change', READY_BASKETS)
+export const getStoredBaskets = basketsStore.getSnapshot
+export const getServerBaskets = basketsStore.getServerSnapshot
+export const subscribeBaskets = basketsStore.subscribe
+export const setStoredBaskets = basketsStore.save
 
 export interface Order {
   id: string
@@ -370,19 +435,22 @@ const DEFAULT_ORDERS: Order[] = [
   }
 ]
 
-export function getStoredOrders(): Order[] {
-  if (typeof window === 'undefined') return DEFAULT_ORDERS
-  const data = localStorage.getItem('atam_orders')
-  if (data) {
-    try { return JSON.parse(data) } catch (e) { return DEFAULT_ORDERS }
-  }
-  localStorage.setItem('atam_orders', JSON.stringify(DEFAULT_ORDERS))
-  return DEFAULT_ORDERS
+const ordersStore = createStoredCollection<Order[]>('atam_orders', 'atam_orders_change', DEFAULT_ORDERS)
+export const getStoredOrders = ordersStore.getSnapshot
+export const getServerOrders = ordersStore.getServerSnapshot
+export const subscribeOrders = ordersStore.subscribe
+export const setStoredOrders = ordersStore.save
+
+export interface CartEntry {
+  productId: string
+  qty: number
 }
 
-export function setStoredOrders(orders: Order[]) {
-  if (typeof window === 'undefined') return
-  localStorage.setItem('atam_orders', JSON.stringify(orders))
-  window.dispatchEvent(new Event('atam_orders_change'))
-}
+const DEFAULT_CART: CartEntry[] = []
+
+const cartStore = createStoredCollection<CartEntry[]>('atam_cart', 'atam_cart_change', DEFAULT_CART)
+export const getStoredCart = cartStore.getSnapshot
+export const getServerCart = cartStore.getServerSnapshot
+export const subscribeCart = cartStore.subscribe
+export const setStoredCart = cartStore.save
 

@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { ShoppingBasket, PackagePlus, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Product, ReadyBasketDef } from '@/lib/data'
+import { Product, ReadyBasketDef, calculateBasketTotal } from '@/lib/data'
 
 interface ReadyBasketsProps {
   baskets: ReadyBasketDef[]
@@ -59,8 +59,6 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
     <section
       className="mb-16 relative"
       id="baskets"
-      onClick={() => setIsPlaying(false)}
-      onTouchStart={() => setIsPlaying(false)}
     >
       {/* Title */}
       <div className="flex items-center justify-between mb-6">
@@ -118,6 +116,10 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
       {/* Slider View */}
       <div
         ref={scrollRef}
+        onClick={() => setIsPlaying(false)}
+        onTouchStart={() => setIsPlaying(false)}
+        onMouseEnter={() => setIsPlaying(false)}
+        onMouseLeave={() => setIsPlaying(true)}
         className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scrollbar-none snap-x snap-mandatory"
         style={{
           scrollbarWidth: 'none',
@@ -126,6 +128,8 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
       >
         {baskets.map((basket) => {
           const isAdded = added[basket.id]
+          const computedTotal = calculateBasketTotal(basket.items, products)
+          const priceLabel = computedTotal > 0 ? `≈ ${computedTotal.toFixed(2)} AZN` : basket.totalLabel
           const ingredients = basket.items
             .map(({ productId, qty }) => {
               const p = products.find((x) => x.id === productId)
@@ -188,7 +192,7 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
                   className="text-xs font-bold font-playfair"
                   style={{ color: '#8b5a2b' }}
                 >
-                  {basket.totalLabel}
+                  {priceLabel}
                 </span>
 
                 <button

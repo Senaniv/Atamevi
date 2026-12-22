@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import {
   TrendingUp,
   ShoppingBag,
@@ -23,49 +23,33 @@ import {
   Product,
   ReadyBasketDef,
   getStoredProducts,
+  getServerProducts,
+  subscribeProducts,
   setStoredProducts,
   getStoredBaskets,
+  getServerBaskets,
+  subscribeBaskets,
   setStoredBaskets,
   getStoredOrders,
+  getServerOrders,
+  subscribeOrders,
   setStoredOrders,
-  Order,
   Unit,
   FAQItem,
   getStoredFAQs,
-  setStoredFAQs
+  getServerFAQs,
+  subscribeFAQs,
+  setStoredFAQs,
+  calculateBasketTotal,
+  generateId,
 } from '@/lib/data'
 
 export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState<'stats' | 'products' | 'baskets' | 'orders' | 'faqs'>('stats')
-  const [products, setProducts] = useState<Product[]>([])
-  const [baskets, setBaskets] = useState<ReadyBasketDef[]>([])
-  const [orders, setOrders] = useState<Order[]>([])
-  const [faqs, setFaqs] = useState<FAQItem[]>([])
-
-  // Load from local storage
-  useEffect(() => {
-    setProducts(getStoredProducts())
-    setBaskets(getStoredBaskets())
-    setOrders(getStoredOrders())
-    setFaqs(getStoredFAQs())
-
-    const handleProductsChange = () => setProducts(getStoredProducts())
-    const handleBasketsChange = () => setBaskets(getStoredBaskets())
-    const handleOrdersChange = () => setOrders(getStoredOrders())
-    const handleFaqsChange = () => setFaqs(getStoredFAQs())
-
-    window.addEventListener('atam_products_change', handleProductsChange)
-    window.addEventListener('atam_baskets_change', handleBasketsChange)
-    window.addEventListener('atam_orders_change', handleOrdersChange)
-    window.addEventListener('atam_faqs_change', handleFaqsChange)
-
-    return () => {
-      window.removeEventListener('atam_products_change', handleProductsChange)
-      window.removeEventListener('atam_baskets_change', handleBasketsChange)
-      window.removeEventListener('atam_orders_change', handleOrdersChange)
-      window.removeEventListener('atam_faqs_change', handleFaqsChange)
-    }
-  }, [])
+  const products = useSyncExternalStore(subscribeProducts, getStoredProducts, getServerProducts)
+  const baskets = useSyncExternalStore(subscribeBaskets, getStoredBaskets, getServerBaskets)
+  const orders = useSyncExternalStore(subscribeOrders, getStoredOrders, getServerOrders)
+  const faqs = useSyncExternalStore(subscribeFAQs, getStoredFAQs, getServerFAQs)
 
   // 1. PRODUCT FORM STATES
   const [showProductModal, setShowProductModal] = useState(false)
@@ -99,6 +83,20 @@ export default function AdminPanel() {
   const [faqQuestion, setFaqQuestion] = useState('')
   const [faqAnswer, setFaqAnswer] = useState('')
 
+  // Close open modals on Escape
+  useEffect(() => {
+    if (!showProductModal && !showBasketModal && !showFaqModal) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowProductModal(false)
+        setShowBasketModal(false)
+        setShowFaqModal(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showProductModal, showBasketModal, showFaqModal])
+
   // FAQ CRUD Handlers
   const handleSaveFaq = (e: React.FormEvent) => {
     e.preventDefault()
@@ -113,15 +111,17 @@ export default function AdminPanel() {
       } : f)
     } else {
       const newFaq: FAQItem = {
-        id: `faq-${Date.now()}`,
+        id: generateId('faq'),
         question: faqQuestion,
         answer: faqAnswer
       }
       updatedFaqs = [...faqs, newFaq]
     }
 
-    setFaqs(updatedFaqs)
-    setStoredFAQs(updatedFaqs)
+    if (!setStoredFAQs(updatedFaqs)) {
+      alert('Yadda saxlamaq mümkün olmadı (brauzer yaddaşı dolmuş ola bilər).')
+      return
+    }
     closeFaqModal()
   }
 
@@ -147,7 +147,6 @@ export default function AdminPanel() {
   const handleDeleteFaq = (id: string) => {
     if (confirm('Bu sualı silmək istədiyinizdən əminsiniz?')) {
       const updated = faqs.filter(f => f.id !== id)
-      setFaqs(updated)
       setStoredFAQs(updated)
     }
   }
@@ -193,7 +192,7 @@ export default function AdminPanel() {
       } : p)
     } else {
       const newProduct: Product = {
-        id: `prod-${Date.now()}`,
+        id: generateId('prod'),
         title: formTitle,
         category: formCategory,
         price: priceNum,
@@ -206,8 +205,10 @@ export default function AdminPanel() {
       updatedProducts = [newProduct, ...products]
     }
 
-    setProducts(updatedProducts)
-    setStoredProducts(updatedProducts)
+    if (!setStoredProducts(updatedProducts)) {
+      alert('Yadda saxlamaq mümkün olmadı. Şəkil ölçüsü çox böyük ola bilər (brauzer yaddaşı limiti).')
+      return
+    }
     closeProductModal()
   }
 
@@ -245,8 +246,12 @@ export default function AdminPanel() {
   const handleDeleteProduct = (id: string) => {
     if (confirm('Bu məhsulu silmək istədiyinizdən əminsiniz?')) {
       const updated = products.filter(p => p.id !== id)
-      setProducts(updated)
       setStoredProducts(updated)
+      const cleanedBaskets = baskets.map(b => ({
+        ...b,
+        items: b.items.filter(item => item.productId !== id),
+      }))
+      setStoredBaskets(cleanedBaskets)
     }
   }
 
@@ -267,7 +272,7 @@ export default function AdminPanel() {
       } : b)
     } else {
       const newBasket: ReadyBasketDef = {
-        id: `basket-${Date.now()}`,
+        id: generateId('basket'),
         title: basketTitle,
         subtitle: basketSubtitle,
         emoji: basketEmoji,
@@ -277,8 +282,10 @@ export default function AdminPanel() {
       updatedBaskets = [...baskets, newBasket]
     }
 
-    setBaskets(updatedBaskets)
-    setStoredBaskets(updatedBaskets)
+    if (!setStoredBaskets(updatedBaskets)) {
+      alert('Yadda saxlamaq mümkün olmadı. Şəkil ölçüsü çox böyük ola bilər (brauzer yaddaşı limiti).')
+      return
+    }
     closeBasketModal()
   }
 
@@ -310,7 +317,6 @@ export default function AdminPanel() {
   const handleDeleteBasket = (id: string) => {
     if (confirm('Bu səbəti silmək istədiyinizdən əminsiniz?')) {
       const updated = baskets.filter(b => b.id !== id)
-      setBaskets(updated)
       setStoredBaskets(updated)
     }
   }
@@ -332,8 +338,13 @@ export default function AdminPanel() {
   // Update order status
   const handleUpdateOrderStatus = (orderId: string, newStatus: string) => {
     const updated = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o)
-    setOrders(updated)
     setStoredOrders(updated)
+  }
+
+  const handleDeleteOrder = (orderId: string) => {
+    if (confirm('Bu sifarişi silmək istədiyinizdən əminsiniz?')) {
+      setStoredOrders(orders.filter(o => o.id !== orderId))
+    }
   }
 
   return (
@@ -542,9 +553,9 @@ export default function AdminPanel() {
                     </div>
                   </div>
                 </div>
-                <button className="w-full text-center py-2 text-xs font-semibold text-green-deep hover:underline mt-4">
+                <Link href="/#reviews" className="w-full text-center py-2 text-xs font-semibold text-green-deep hover:underline mt-4 block">
                   Bütün rəyləri oxu
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -585,7 +596,7 @@ export default function AdminPanel() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-500">{p.category}</td>
-                      <td className="px-6 py-4 text-sm font-semibold text-brown">{p.price.toFixed(2)} AZN / {p.unit}</td>
+                      <td className="px-6 py-4 text-sm font-bold text-brown font-playfair">{p.price.toFixed(2)} AZN / {p.unit}</td>
                       <td className="px-6 py-4 text-sm text-gray-500">{p.step} {p.unit}</td>
                       <td className="px-6 py-4 text-right space-x-2">
                         <button
@@ -647,7 +658,12 @@ export default function AdminPanel() {
                           }).filter(Boolean).join(', ')}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm font-semibold text-brown">{b.totalLabel}</td>
+                      <td className="px-6 py-4 text-sm font-bold text-brown font-playfair">
+                        {(() => {
+                          const total = calculateBasketTotal(b.items, products)
+                          return total > 0 ? `≈ ${total.toFixed(2)} AZN` : b.totalLabel
+                        })()}
+                      </td>
                       <td className="px-6 py-4 text-right space-x-2">
                         <button
                           onClick={() => openEditBasketModal(b)}
@@ -724,11 +740,19 @@ export default function AdminPanel() {
                     </p>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2 justify-end">
+                    {order.status !== 'Gözləmədə' && (
+                      <button
+                        onClick={() => handleUpdateOrderStatus(order.id, 'Gözləmədə')}
+                        className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-yellow-600/30 text-yellow-700 hover:bg-yellow-50 transition-colors cursor-pointer"
+                      >
+                        Gözləməyə Qaytar
+                      </button>
+                    )}
                     {order.status !== 'Yoldadır' && order.status !== 'Çatdırıldı' && (
                       <button
                         onClick={() => handleUpdateOrderStatus(order.id, 'Yoldadır')}
-                        className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-blue-600/30 text-blue-600 hover:bg-blue-50 transition-colors"
+                        className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-blue-600/30 text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
                       >
                         Yola Sal
                       </button>
@@ -736,11 +760,19 @@ export default function AdminPanel() {
                     {order.status !== 'Çatdırıldı' && (
                       <button
                         onClick={() => handleUpdateOrderStatus(order.id, 'Çatdırıldı')}
-                        className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-green-deep text-white hover:bg-green-hover transition-colors"
+                        className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-green-deep text-white hover:bg-green-hover transition-colors cursor-pointer"
                       >
                         Tamamla
                       </button>
                     )}
+                    <button
+                      onClick={() => handleDeleteOrder(order.id)}
+                      className="inline-flex items-center justify-center p-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                      title="Sifarişi Sil"
+                      aria-label="Sifarişi Sil"
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -796,8 +828,16 @@ export default function AdminPanel() {
 
       {/* Product Add / Edit Modal */}
       {showProductModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-green-deep/10">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          onClick={closeProductModal}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-green-deep/10"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between px-6 py-4 bg-green-deep text-white">
               <h3 className="font-bold text-base font-playfair">
                 {editingProduct ? 'Məhsulu Redaktə Et' : 'Yeni Məhsul Əlavə Et'}
@@ -934,8 +974,16 @@ export default function AdminPanel() {
 
       {/* Ready Basket Add / Edit Modal */}
       {showBasketModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-green-deep/10">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          onClick={closeBasketModal}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-green-deep/10"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between px-6 py-4 bg-green-deep text-white">
               <h3 className="font-bold text-base font-playfair">
                 {editingBasket ? 'Səbəti Redaktə Et' : 'Yeni Səbət Yığ'}
@@ -1043,8 +1091,12 @@ export default function AdminPanel() {
                             <input
                               type="number"
                               step="0.1"
+                              min="0.1"
                               value={item.qty}
-                              onChange={e => updateBasketItemRow(idx, item.productId, parseFloat(e.target.value) || 1)}
+                              onChange={e => {
+                                const parsed = parseFloat(e.target.value)
+                                if (!Number.isNaN(parsed)) updateBasketItemRow(idx, item.productId, parsed)
+                              }}
                               className="w-16 bg-white border rounded-lg px-2 py-1 text-xs text-center outline-none focus:border-green-deep"
                             />
                             <span className="text-[11px] text-gray-400 font-semibold min-w-[24px]">
@@ -1077,8 +1129,16 @@ export default function AdminPanel() {
 
       {/* FAQ Add / Edit Modal */}
       {showFaqModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-green-deep/10">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          onClick={closeFaqModal}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-green-deep/10"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between px-6 py-4 bg-green-deep text-white">
               <h3 className="font-bold text-base font-playfair">
                 {editingFaq ? 'Sualı Redaktə Et' : 'Yeni Sual Əlavə Et'}

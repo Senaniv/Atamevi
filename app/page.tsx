@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useSyncExternalStore } from 'react'
 import HeroSection from '@/components/HeroSection'
 import SearchBar from '@/components/SearchBar'
 import ProductGrid from '@/components/ProductGrid'
@@ -16,35 +16,44 @@ import ReviewsSection from '@/components/ReviewsSection'
 import {
   CartItem,
   Product,
-  ReadyBasketDef,
   getStoredProducts,
-  getStoredBaskets
+  getServerProducts,
+  subscribeProducts,
+  getStoredBaskets,
+  getServerBaskets,
+  subscribeBaskets,
+  getStoredCart,
+  getServerCart,
+  subscribeCart,
+  setStoredCart,
+  roundQty,
 } from '@/lib/data'
 
 export default function Home() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [baskets, setBaskets] = useState<ReadyBasketDef[]>([])
-  const [cart, setCart] = useState<CartItem[]>([])
-  const [quantities, setQuantities] = useState<Record<string, number>>({})
+  const products = useSyncExternalStore(subscribeProducts, getStoredProducts, getServerProducts)
+  const baskets = useSyncExternalStore(subscribeBaskets, getStoredBaskets, getServerBaskets)
+  const cartEntries = useSyncExternalStore(subscribeCart, getStoredCart, getServerCart)
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
+  const [basketOpen, setBasketOpen] = useState(false)
 
-  // Load from local storage
-  useEffect(() => {
-    setProducts(getStoredProducts())
-    setBaskets(getStoredBaskets())
+  // Derive cart items and quantities live from products so price/title edits stay synced
+  const cart = useMemo<CartItem[]>(() => {
+    return cartEntries
+      .map((entry) => {
+        const product = products.find((p) => p.id === entry.productId)
+        return product ? { ...product, qty: entry.qty } : null
+      })
+      .filter((item): item is CartItem => item !== null)
+  }, [cartEntries, products])
 
-    const handleProductsChange = () => setProducts(getStoredProducts())
-    const handleBasketsChange = () => setBaskets(getStoredBaskets())
-
-    window.addEventListener('atam_products_change', handleProductsChange)
-    window.addEventListener('atam_baskets_change', handleBasketsChange)
-
-    return () => {
-      window.removeEventListener('atam_products_change', handleProductsChange)
-      window.removeEventListener('atam_baskets_change', handleBasketsChange)
-    }
-  }, [])
+  const quantities = useMemo<Record<string, number>>(() => {
+    const map: Record<string, number> = {}
+    cart.forEach((item) => {
+      map[item.id] = item.qty
+    })
+    return map
+  }, [cart])
 
   const filteredProducts = useMemo(() => {
     if (products.length === 0) return []
@@ -76,14 +85,21 @@ export default function Home() {
   }, [search, products, selectedCategory])
 
   const updateQuantity = (product: Product, qty: number) => {
-    const rounded = Math.round(qty * 100) / 100
-    setQuantities((prev) => ({ ...prev, [product.id]: Math.max(0, rounded) }))
-    setCart((prev) => {
-      if (rounded <= 0) return prev.filter((i) => i.id !== product.id)
-      const existing = prev.find((i) => i.id === product.id)
-      if (existing) return prev.map((i) => (i.id === product.id ? { ...i, qty: rounded } : i))
-      return [...prev, { ...product, qty: rounded }]
-    })
+    const rounded = roundQty(qty)
+    if (rounded <= 0) {
+      setStoredCart(cartEntries.filter((entry) => entry.productId !== product.id))
+      return
+    }
+    const exists = cartEntries.some((entry) => entry.productId === product.id)
+    if (exists) {
+      setStoredCart(
+        cartEntries.map((entry) =>
+          entry.productId === product.id ? { ...entry, qty: rounded } : entry
+        )
+      )
+    } else {
+      setStoredCart([...cartEntries, { productId: product.id, qty: rounded }])
+    }
   }
 
   const addToCart = (product: Product) => {
@@ -91,28 +107,26 @@ export default function Home() {
   }
 
   const addBasketToCart = (items: { product: Product; qty: number }[]) => {
+    const next = [...cartEntries]
     items.forEach(({ product, qty }) => {
-      setQuantities((prev) => {
-        const cur = prev[product.id] ?? 0
-        return { ...prev, [product.id]: cur + qty }
-      })
-      setCart((prev) => {
-        const existing = prev.find((i) => i.id === product.id)
-        if (existing) return prev.map((i) => (i.id === product.id ? { ...i, qty: i.qty + qty } : i))
-        return [...prev, { ...product, qty }]
-      })
+      const idx = next.findIndex((entry) => entry.productId === product.id)
+      if (idx >= 0) {
+        next[idx] = { ...next[idx], qty: roundQty(next[idx].qty + qty) }
+      } else {
+        next.push({ productId: product.id, qty: roundQty(qty) })
+      }
     })
+    setStoredCart(next)
   }
 
   const handleClearCart = () => {
-    setCart([])
-    setQuantities({})
+    setStoredCart([])
   }
 
   return (
     <main className="min-h-screen">
-      <Navbar cartCount={cart.reduce((a, c) => a + c.qty, 0)} />
-      <HeroSection productCount={products.length || 9} />
+      <Navbar cartCount={cart.length} onOpenBasket={() => setBasketOpen(true)} />
+      <HeroSection />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-32">
         <div id="delivery">
           <DeliveryBanner />
@@ -166,7 +180,13 @@ export default function Home() {
         <FAQSection />
       </div>
       <Footer />
-      <FloatingBasket cart={cart} onUpdateQty={updateQuantity} onClear={handleClearCart} />
+      <FloatingBasket
+        cart={cart}
+        open={basketOpen}
+        onOpenChange={setBasketOpen}
+        onUpdateQty={updateQuantity}
+        onClear={handleClearCart}
+      />
     </main>
   )
 }
