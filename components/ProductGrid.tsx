@@ -1,7 +1,7 @@
 'use client'
 
 import { Plus, Minus, ShoppingBasket } from 'lucide-react'
-import { Product } from '@/lib/data'
+import { Product, isImageSrc } from '@/lib/data'
 
 interface ProductGridProps {
   products: Product[]
@@ -62,19 +62,20 @@ export default function ProductGrid({ products, quantities, onAdd, onUpdateQty }
               animationDelay: `${idx * 60}ms`,
             }}
           >
-            {/* Image placeholder */}
+            {/* Image */}
             <div
-              className="h-32 sm:h-44 flex items-center justify-center text-4xl sm:text-6xl relative overflow-hidden"
+              className="h-32 sm:h-48 flex items-center justify-center text-4xl sm:text-6xl relative overflow-hidden"
               style={{
                 background:
-                  'linear-gradient(135deg, #f2faf0 0%, #e8f5e2 100%)',
+                  'linear-gradient(180deg, #f7faf5 0%, #ebf3e7 100%)',
               }}
             >
-              {product.emoji.startsWith('data:image') || product.emoji.startsWith('http') ? (
+              {isImageSrc(product.emoji) ? (
                 <img
                   src={product.emoji}
                   alt={product.title}
-                  className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
+                  loading="lazy"
+                  className="w-full h-full object-contain transition-transform group-hover:scale-105 duration-300"
                 />
               ) : (
                 <span className="transition-transform group-hover:scale-110 duration-300">{product.emoji}</span>

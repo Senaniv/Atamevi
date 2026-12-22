@@ -42,6 +42,7 @@ import {
   setStoredFAQs,
   calculateBasketTotal,
   generateId,
+  isImageSrc,
 } from '@/lib/data'
 
 export default function AdminPanel() {
@@ -580,8 +581,8 @@ export default function AdminPanel() {
                     <tr key={p.id} className="hover:bg-green-pale/10 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          {p.emoji.startsWith('data:image') || p.emoji.startsWith('http') ? (
-                            <img src={p.emoji} alt={p.title} className="w-10 h-10 object-cover rounded-lg border" />
+                          {isImageSrc(p.emoji) ? (
+                            <img src={p.emoji} alt={p.title} className="w-12 h-10 object-contain rounded-lg border border-green-deep/10" style={{ backgroundColor: '#f4f7f2' }} />
                           ) : (
                             <span className="text-2xl">{p.emoji}</span>
                           )}
@@ -641,7 +642,7 @@ export default function AdminPanel() {
                     <tr key={b.id} className="hover:bg-green-pale/10 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          {b.emoji.startsWith('data:image') || b.emoji.startsWith('http') ? (
+                          {isImageSrc(b.emoji) ? (
                             <img src={b.emoji} alt={b.title} className="w-10 h-10 object-cover rounded-lg border" />
                           ) : (
                             <span className="text-2xl">{b.emoji}</span>
@@ -931,8 +932,8 @@ export default function AdminPanel() {
                     </label>
                     {formEmoji && (
                       <div className="w-12 h-12 rounded-xl border flex items-center justify-center overflow-hidden bg-gray-50">
-                        {formEmoji.startsWith('data:image') || formEmoji.startsWith('http') ? (
-                          <img src={formEmoji} alt="Preview" className="w-full h-full object-cover" />
+                        {isImageSrc(formEmoji) ? (
+                          <img src={formEmoji} alt="Preview" className="w-full h-full object-contain" style={{ backgroundColor: '#f4f7f2' }} />
                         ) : (
                           <span className="text-2xl">{formEmoji}</span>
                         )}
@@ -1033,7 +1034,7 @@ export default function AdminPanel() {
                     </label>
                     {basketEmoji && (
                       <div className="w-12 h-12 rounded-xl border flex items-center justify-center overflow-hidden bg-gray-50">
-                        {basketEmoji.startsWith('data:image') || basketEmoji.startsWith('http') ? (
+                        {isImageSrc(basketEmoji) ? (
                           <img src={basketEmoji} alt="Preview" className="w-full h-full object-cover" />
                         ) : (
                           <span className="text-2xl">{basketEmoji}</span>

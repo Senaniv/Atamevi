@@ -27,6 +27,10 @@ export interface ReadyBasketDef {
 
 export const DELIVERY_FEE = 3
 
+export function isImageSrc(value: string): boolean {
+  return value.startsWith('data:image') || value.startsWith('http') || value.startsWith('/')
+}
+
 export function roundQty(qty: number): number {
   return Math.round(qty * 100) / 100
 }
@@ -56,7 +60,7 @@ export const PRODUCTS: Product[] = [
     price: 0.35,
     unit: 'ədəd',
     step: 10,
-    emoji: '🥚',
+    emoji: '/products/egg.webp',
     description: 'Tovuz kəndinin sərbəst gəzən toyuqlarından təzə günlük yumurta.',
     tag: 'Ən Çox Satılan',
   },
@@ -67,7 +71,7 @@ export const PRODUCTS: Product[] = [
     price: 1.20,
     unit: 'l',
     step: 1,
-    emoji: '🥛',
+    emoji: '/products/milk.webp',
     description: 'Hər səhər sağılan, yağlı, təbii inək südü. Filtrsiz, qatqısız.',
     tag: 'Organik',
   },
@@ -78,7 +82,7 @@ export const PRODUCTS: Product[] = [
     price: 18.50,
     unit: 'kq',
     step: 0.5,
-    emoji: '🥩',
+    emoji: '/products/beef.webp',
     description: 'Kənd şəraitində böyüdülmüş danadan sümüksüz, təmiz ət.',
     tag: 'Premium',
   },
@@ -89,7 +93,7 @@ export const PRODUCTS: Product[] = [
     price: 28.00,
     unit: 'kq',
     step: 0.5,
-    emoji: '🍯',
+    emoji: '/products/honey.webp',
     description: 'Tovuz dağlarının çiçəklərindən yığılan, süzgəcdən keçirilməmiş xam bal.',
     tag: 'Nadir',
   },
@@ -100,7 +104,7 @@ export const PRODUCTS: Product[] = [
     price: 22.00,
     unit: 'kq',
     step: 0.5,
-    emoji: '🧈',
+    emoji: '/products/butter.webp',
     description: 'Ənənəvi nehrə üsulu ilə hazırlanan təbii sarı yağ.',
     tag: 'Ənənəvi',
   },
@@ -111,7 +115,7 @@ export const PRODUCTS: Product[] = [
     price: 12.00,
     unit: 'kq',
     step: 0.5,
-    emoji: '🧀',
+    emoji: '/products/cheese.webp',
     description: 'Duzlu suda yetişdirilmiş, əl ilə hazırlanan ağ pendir.',
   },
   {
@@ -121,7 +125,7 @@ export const PRODUCTS: Product[] = [
     price: 2.50,
     unit: 'l',
     step: 1,
-    emoji: '🫙',
+    emoji: '/products/katiq.webp',
     description: 'Qaynaq südündən hazırlanmış, qaymaqlı ev qatığı.',
   },
   {
@@ -131,7 +135,7 @@ export const PRODUCTS: Product[] = [
     price: 14.00,
     unit: 'kq',
     step: 0.5,
-    emoji: '🫘',
+    emoji: '/products/walnut.webp',
     description: 'Kənd bağından yeni çıxarılmış, əl ilə soyulmuş iri qoz içi.',
     tag: 'Mövsümi',
   },
@@ -142,7 +146,7 @@ export const PRODUCTS: Product[] = [
     price: 9.00,
     unit: 'kq',
     step: 1,
-    emoji: '🍗',
+    emoji: '/products/chicken.webp',
     description: 'Azad gəzən, taxılla böyüdülmüş ağır kənd toyuğu.',
     tag: 'Təzə',
   },
@@ -153,7 +157,7 @@ export const PRODUCTS: Product[] = [
     price: 1.20,
     unit: 'kq',
     step: 1,
-    emoji: '🥔',
+    emoji: '/products/potato.webp',
     description: 'Tovuzun məşhur, dadlı və bol nişastalı təbii kənd kartofu.',
     tag: 'Mövsümi',
   },
@@ -164,7 +168,7 @@ export const PRODUCTS: Product[] = [
     price: 2.20,
     unit: 'kq',
     step: 1,
-    emoji: '🍅',
+    emoji: '/products/tomato.webp',
     description: 'Açıq sahədə yetişdirilmiş, ətirli və şirin kənd pomidoru.',
     tag: 'Təzə',
   },
@@ -175,7 +179,7 @@ export const PRODUCTS: Product[] = [
     price: 3.50,
     unit: 'kq',
     step: 0.5,
-    emoji: '🍏',
+    emoji: '/products/alca.webp',
     description: 'Tovuz dağ yamaclarından toplanmış təbii turşməzə göyəm və alça.',
     tag: 'Mövsümi',
   },
@@ -186,7 +190,7 @@ export const PRODUCTS: Product[] = [
     price: 5.00,
     unit: 'kq',
     step: 0.5,
-    emoji: '🍒',
+    emoji: '/products/cherry.webp',
     description: 'Kənd bağından dərilmiş şirin, iri və sulu qara gilas.',
     tag: 'Yeni',
   },
@@ -413,7 +417,33 @@ export const getServerFAQs = faqsStore.getServerSnapshot
 export const subscribeFAQs = faqsStore.subscribe
 export const setStoredFAQs = faqsStore.save
 
-const productsStore = createStoredCollection<Product[]>('atam_products', 'atam_products_change', PRODUCTS)
+const DEFAULT_PRODUCT_IMAGES: Record<string, string> = {
+  egg: '/products/egg.webp',
+  milk: '/products/milk.webp',
+  beef: '/products/beef.webp',
+  honey: '/products/honey.webp',
+  butter: '/products/butter.webp',
+  cheese: '/products/cheese.webp',
+  katiq: '/products/katiq.webp',
+  walnut: '/products/walnut.webp',
+  chicken: '/products/chicken.webp',
+  potato: '/products/potato.webp',
+  tomato: '/products/tomato.webp',
+  alca: '/products/alca.webp',
+  cherry: '/products/cherry.webp',
+}
+
+function migrateProducts(products: Product[]): Product[] {
+  return products.map((p) => {
+    const defaultImg = DEFAULT_PRODUCT_IMAGES[p.id]
+    if (defaultImg && !isImageSrc(p.emoji)) {
+      return { ...p, emoji: defaultImg }
+    }
+    return p
+  })
+}
+
+const productsStore = createStoredCollection<Product[]>('atam_products', 'atam_products_change', PRODUCTS, migrateProducts)
 export const getStoredProducts = productsStore.getSnapshot
 export const getServerProducts = productsStore.getServerSnapshot
 export const subscribeProducts = productsStore.subscribe

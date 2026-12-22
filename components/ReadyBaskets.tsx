@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { ShoppingBasket, PackagePlus, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Product, ReadyBasketDef, calculateBasketTotal } from '@/lib/data'
+import { Product, ReadyBasketDef, calculateBasketTotal, isImageSrc } from '@/lib/data'
 
 interface ReadyBasketsProps {
   baskets: ReadyBasketDef[]
@@ -148,7 +148,7 @@ export default function ReadyBaskets({ baskets, products, onAdd }: ReadyBasketsP
               }}
             >
               <div className="flex items-start gap-4">
-                {basket.emoji.startsWith('data:image') || basket.emoji.startsWith('http') ? (
+                {isImageSrc(basket.emoji) ? (
                   <img
                     src={basket.emoji}
                     alt={basket.title}

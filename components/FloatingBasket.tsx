@@ -6,6 +6,7 @@ import {
   CartItem,
   Product,
   DELIVERY_FEE,
+  isImageSrc,
   getStoredOrders,
   setStoredOrders,
   generateId,
@@ -151,11 +152,12 @@ export default function FloatingBasket({ cart, open, onOpenChange, onUpdateQty, 
                 <ul className="divide-y divide-green-deep/5">
                   {cart.map((item) => (
                     <li key={item.id} className="px-5 py-3.5 flex items-center gap-3">
-                      {item.emoji.startsWith('data:image') || item.emoji.startsWith('http') ? (
+                      {isImageSrc(item.emoji) ? (
                         <img
                           src={item.emoji}
                           alt={item.title}
-                          className="w-10 h-10 object-cover rounded-lg flex-shrink-0"
+                          className="w-11 h-11 object-contain rounded-lg flex-shrink-0 border border-green-deep/10"
+                          style={{ backgroundColor: '#f4f7f2' }}
                         />
                       ) : (
                         <span className="text-2xl flex-shrink-0">{item.emoji}</span>
